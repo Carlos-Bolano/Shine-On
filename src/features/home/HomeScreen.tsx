@@ -1,21 +1,23 @@
+import { PremiumButton } from "@/src/components/PremiumButton";
 import { MaterialIcons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { GradientBackground } from "../../components/GradientBackground";
 import { Typography } from "../../components/Typography";
 import { Storage } from "../../core/storage/storage";
-import { BorderRadius, Colors, Spacing } from "../../core/theme";
+import { BorderRadius, Colors, Gradients, Spacing } from "../../core/theme";
+import StreakMapCard from "./components/StreakMapCard";
 
 function getGreeting(): string {
   const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
+  if (hour < 12) return "Good morning 🌞";
+  if (hour < 18) return "Good afternoon  🌤️";
+  return "Good evening  🌙";
 }
 
 export default function HomeScreen() {
-  // const router = useRouter();
+  const router = useRouter();
   const [userName, setUserName] = useState("");
 
   useEffect(() => {
@@ -27,21 +29,27 @@ export default function HomeScreen() {
   }, []);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.container}>
-        <View style={styles.header}>
+    // <SafeAreaView style={styles.safeArea}>
+    <GradientBackground colors={Gradients.dopamine} style={styles.container}>
+      <View style={styles.header}>
+        <View style={styles.profileContainer}>
+          <ProfileAvatar name={userName} size={48} />
           <View>
             <Typography size="sm" weight="medium" color={Colors.slate[500]}>
               {getGreeting()}
             </Typography>
-            <Typography size="2xl" weight="bold">
+            <Typography size="xl" weight="bold">
               {userName || "Welcome"}
             </Typography>
           </View>
         </View>
-
-        <GradientBackground colors={Gradients.dopamine} style={styles.heroCard}>
-          <MaterialIcons name="auto-awesome" size={24} color={Colors.primary} />
+        <PremiumButton size="icon" variant="whiteTranslucent" onPress={() => router.push("/settings")}>
+          <MaterialIcons name="settings" size={24} color={Colors.slate[500]} />
+        </PremiumButton>
+      </View>
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <GradientBackground colors={Gradients.calm} style={styles.heroCard}>
+          {/* <MaterialIcons name="auto-awesome" size={24} color={Colors.primary} /> */}
           <Typography size="xs" weight="bold" color={Colors.primary} style={styles.heroLabel}>
             QUOTE OF THE DAY
           </Typography>
@@ -51,29 +59,71 @@ export default function HomeScreen() {
           <Typography size="sm" weight="medium" color={Colors.slate[600]}>
             — Steve Jobs
           </Typography>
+
+          <View style={styles.footerCard}>
+            <PremiumButton
+              style={styles.actionButton}
+              onPress={() => {}}
+              variant="whiteTranslucent"
+              title="Make it yours"
+              size="sm"
+            />
+            <PremiumButton size="icon" onPress={() => {}} variant="whiteTranslucent">
+              <MaterialIcons name="favorite-border" size={24} color={Colors.background.light} />
+            </PremiumButton>
+          </View>
         </GradientBackground>
 
-        <View style={styles.section}>
-          <Typography size="lg" weight="bold" style={styles.sectionTitle}>
-            Daily Light Map
-          </Typography>
-          <View style={styles.streakContainer}>
-            {Array.from({ length: 7 }).map((_, i) => (
-              <View key={i} style={[styles.streakDot, i < 3 && styles.streakDotActive]} />
-            ))}
-          </View>
-          <Typography size="xs" weight="medium" color={Colors.slate[500]}>
-            3 active days this week
-          </Typography>
-        </View>
+        <StreakMapCard />
       </ScrollView>
-    </SafeAreaView>
+    </GradientBackground>
+    // </SafeAreaView>
   );
 }
 
-const Gradients = {
-  dopamine: ["#f8f6f6", "#ffedd5", "#fed7aa", "#fecaca", "#f8f6f6"],
+// Función auxiliar para obtener las iniciales (máximo 2 letras)
+function getInitials(name: string): string {
+  if (!name) return "✨";
+  const parts = name.trim().split(" ").filter(Boolean);
+  if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
+interface AvatarProps {
+  name: string;
+  size?: number;
+}
+
+export const ProfileAvatar: React.FC<AvatarProps> = ({ name, size = 44 }) => {
+  const initials = getInitials(name);
+
+  return (
+    <View
+      style={[
+        avatarStyles.container,
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+        },
+      ]}
+    >
+      <Typography size="base" weight="bold" color={Colors.primary}>
+        {initials}
+      </Typography>
+    </View>
+  );
 };
+
+const avatarStyles = StyleSheet.create({
+  container: {
+    backgroundColor: "rgba(238, 95, 43, 0.12)", // Color primario traslúcido
+    borderWidth: 1.5,
+    borderColor: "rgba(238, 95, 43, 0.25)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+});
 
 const styles = StyleSheet.create({
   safeArea: {
@@ -81,16 +131,30 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background.light,
   },
   container: {
-    padding: Spacing.lg,
+    paddingTop: Spacing.xxl,
+    // padding: Spacing.lg,
+    paddingHorizontal: Spacing.lg,
+    paddingBottom: Spacing.xs,
+  },
+  scrollContent: {
     gap: Spacing.xl,
   },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    marginBottom: Spacing.sm,
+  },
+  profileContainer: {
+    flexDirection: "row",
+    gap: Spacing.sm,
+    alignItems: "center",
   },
   heroCard: {
-    padding: Spacing.xl,
+    flex: 0,
+    paddingTop: Spacing.xl,
+    paddingHorizontal: Spacing.xl,
+    paddingVertical: Spacing.md,
     borderRadius: BorderRadius.lg,
     alignItems: "center",
     gap: Spacing.md,
@@ -103,24 +167,19 @@ const styles = StyleSheet.create({
     textAlign: "center",
     lineHeight: 36,
   },
-  section: {
+  footerCard: {
+    width: "100%",
+    flexDirection: "row",
+    marginTop: Spacing.sm,
+    alignItems: "center",
     gap: Spacing.md,
   },
-  sectionTitle: {
-    paddingHorizontal: Spacing.xs,
+  actionButton: {
+    flex: 1,
   },
-  streakContainer: {
-    flexDirection: "row",
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.xs,
-  },
-  streakDot: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: Colors.slate[200],
-  },
-  streakDotActive: {
-    backgroundColor: Colors.primary,
+  iconButton: {
+    width: 56,
+    height: 56,
+    backgroundColor: "rgba(238, 95, 43, 0.2)",
   },
 });
