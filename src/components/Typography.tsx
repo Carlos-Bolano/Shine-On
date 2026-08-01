@@ -8,7 +8,9 @@ type FontVariant =
   | "cormorant"
   | "lora"
   | "dmSans"
+  | "dmSerif"
   | "nunito"
+  | "poppins"
   | "playfair"
   | "mono";
 
@@ -79,6 +81,26 @@ export const Typography: React.FC<CustomTextProps> = ({
       if (weight === "bold") fontFamily = Typo.fontFamily.nunito.bold;
       else if (weight === "semiBold") fontFamily = Typo.fontFamily.nunito.semiBold;
       else fontFamily = Typo.fontFamily.nunito.regular;
+      break;
+
+    case "poppins":
+      if (italic) {
+        fontFamily = Typo.fontFamily.poppins.italic;
+      } else {
+        if (weight === "extrabold") fontFamily = Typo.fontFamily.poppins.extraBold;
+        else if (weight === "bold") fontFamily = Typo.fontFamily.poppins.bold;
+        else if (weight === "semiBold") fontFamily = Typo.fontFamily.poppins.semiBold;
+        else if (weight === "medium") fontFamily = Typo.fontFamily.poppins.medium;
+        else fontFamily = Typo.fontFamily.poppins.regular;
+      }
+      break;
+
+    case "dmSerif":
+      if (italic) {
+        fontFamily = Typo.fontFamily.dmSerif.italic;
+      } else {
+        fontFamily = Typo.fontFamily.dmSerif.regular;
+      }
       break;
 
     case "playfair":
