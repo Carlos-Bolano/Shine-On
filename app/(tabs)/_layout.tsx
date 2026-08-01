@@ -6,6 +6,7 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
+        headerShown: false,
         tabBarActiveTintColor: Colors.primary,
         tabBarInactiveTintColor: Colors.slate[500] ?? "#999",
         animation: "fade",
@@ -31,7 +32,6 @@ export default function TabsLayout() {
         name="feed"
         options={{
           title: "Feed",
-          headerShown: false,
           tabBarIcon: ({ color, focused }) => (
             <MaterialCommunityIcons
               name={focused ? "comment-quote" : "comment-quote-outline"}
@@ -45,7 +45,7 @@ export default function TabsLayout() {
         name="collection"
         options={{
           title: "My Collection",
-          headerShown: false,
+
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? "bookmarks" : "bookmarks-outline"} size={24} color={color} />
           ),
