@@ -13,6 +13,10 @@ import {
   DMSans_700Bold,
   DMSans_400Regular_Italic,
 } from "@expo-google-fonts/dm-sans";
+import {
+  DMSerifDisplay_400Regular,
+  DMSerifDisplay_400Regular_Italic,
+} from "@expo-google-fonts/dm-serif-display";
 import { FiraCode_400Regular } from "@expo-google-fonts/fira-code";
 import {
   InstrumentSerif_400Regular,
@@ -31,6 +35,14 @@ import {
   Nunito_600SemiBold,
   Nunito_700Bold,
 } from "@expo-google-fonts/nunito";
+import {
+  Poppins_400Regular,
+  Poppins_500Medium,
+  Poppins_600SemiBold,
+  Poppins_700Bold,
+  Poppins_800ExtraBold,
+  Poppins_400Regular_Italic,
+} from "@expo-google-fonts/poppins";
 import {
   PlayfairDisplay_400Regular,
   PlayfairDisplay_700Bold,
@@ -71,9 +83,17 @@ export default function RootLayout() {
     DMSans_500Medium,
     DMSans_700Bold,
     DMSans_400Regular_Italic,
+    DMSerifDisplay_400Regular,
+    DMSerifDisplay_400Regular_Italic,
     Nunito_400Regular,
     Nunito_600SemiBold,
     Nunito_700Bold,
+    Poppins_400Regular,
+    Poppins_500Medium,
+    Poppins_600SemiBold,
+    Poppins_700Bold,
+    Poppins_800ExtraBold,
+    Poppins_400Regular_Italic,
     PlayfairDisplay_400Regular,
     PlayfairDisplay_700Bold,
     PlayfairDisplay_400Regular_Italic,
