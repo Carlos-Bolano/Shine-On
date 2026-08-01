@@ -26,4 +26,6 @@ export interface OnboardingSettings {
   endTime: string;
   userName?: string;
   userEmail?: string;
+  language?: "es" | "en";
+  notificationsEnabled?: boolean;
 }
