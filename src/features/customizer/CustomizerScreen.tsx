@@ -1,5 +1,6 @@
 import { MaterialIcons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { LinearGradient } from "expo-linear-gradient";
 import * as MediaLibrary from "expo-media-library";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useRef, useState } from "react";
@@ -15,46 +16,45 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { captureRef } from "react-native-view-shot";
+import { BlobGradient } from "../../components/BlobGradient";
 import { GradientBackground } from "../../components/GradientBackground";
+import { GrainLevel } from "../../components/GrainOverlay";
 import { PremiumButton } from "../../components/PremiumButton";
 import { Typography } from "../../components/Typography";
-import { BorderRadius, Colors, Spacing } from "../../core/theme";
-
-const BACKGROUND_OPTIONS = [
-  { id: "dopamine", name: "Dopamine", colors: ["rgba(238, 95, 43, 0.2)", "#fff", "rgba(238, 95, 43, 0.1)"] },
-  { id: "grainy", name: "Grainy", colors: ["#f5f5f5", "#e0e0e0", "#d6d6d6"] },
-  { id: "cloudy", name: "Cloudy", colors: ["#e0f2fe", "#bae6fd", "#7dd3fc"] },
-  { id: "pastel", name: "Pastel", colors: ["#fecdd3", "#fda4af", "#fb7185"] },
-  { id: "silk", name: "Silk", colors: ["#e0e7ff", "#c7d2fe", "#a5b4fc"] },
-  { id: "sunrise", name: "Sunrise", colors: ["#fef3c7", "#fde68a", "#fbbf24"] },
-  { id: "ocean", name: "Ocean", colors: ["#dbeafe", "#93c5fd", "#3b82f6"] },
-  { id: "forest", name: "Forest", colors: ["#d1fae5", "#6ee7b7", "#059669"] },
-  { id: "lavender", name: "Lavender", colors: ["#ede9fe", "#c4b5fd", "#8b5cf6"] },
-  { id: "midnight", name: "Midnight", colors: ["#1e293b", "#334155", "#475569"] },
-  { id: "peach", name: "Peach", colors: ["#fff1f2", "#fecdd3", "#fb923c"] },
-  { id: "mint", name: "Mint", colors: ["#ecfdf5", "#a7f3d0", "#34d399"] },
-];
+import { BlobGradients, BorderRadius, Colors, PremiumGradients, Spacing } from "../../core/theme";
 
 const FONT_OPTIONS = [
-  { id: "jakarta", name: "Jakarta Sans", variant: "display" as const },
-  { id: "serif", name: "Modern Serif", variant: "serif" as const },
-  { id: "cormorant", name: "Cormorant", variant: "cormorant" as const },
-  { id: "lora", name: "Lora", variant: "lora" as const },
-  { id: "dmSans", name: "DM Sans", variant: "dmSans" as const },
-  { id: "nunito", name: "Nunito", variant: "nunito" as const },
-  { id: "playfair", name: "Playfair", variant: "playfair" as const },
-  { id: "mono", name: "Classic Mono", variant: "mono" as const },
+  { id: "poppins", name: "Poppins", variant: "poppins" as const, weight: "bold" as const },
+  { id: "poppinsBold", name: "Poppins Black", variant: "poppins" as const, weight: "extrabold" as const },
+  { id: "jakarta", name: "Jakarta Sans", variant: "display" as const, weight: "bold" as const },
+  { id: "dmSerif", name: "DM Serif", variant: "dmSerif" as const, weight: "regular" as const },
+  { id: "serif", name: "Modern Serif", variant: "serif" as const, weight: "regular" as const },
+  { id: "playfair", name: "Playfair", variant: "playfair" as const, weight: "bold" as const },
+  { id: "cormorant", name: "Cormorant", variant: "cormorant" as const, weight: "bold" as const },
+  { id: "lora", name: "Lora", variant: "lora" as const, weight: "semiBold" as const },
+  { id: "nunito", name: "Nunito", variant: "nunito" as const, weight: "bold" as const },
+  { id: "mono", name: "Mono", variant: "mono" as const, weight: "regular" as const },
 ];
 
 const TEXT_COLORS = [
-  { id: "dark", color: "#0f172a", label: "Oscuro" },
-  { id: "primary", color: "#ee5f2b", label: "Naranja" },
-  { id: "white", color: "#ffffff", label: "Blanco" },
-  { id: "slate", color: "#475569", label: "Gris" },
-  { id: "emerald", color: "#059669", label: "Verde" },
-  { id: "violet", color: "#7c3aed", label: "Violeta" },
-  { id: "rose", color: "#e11d48", label: "Rosa" },
-  { id: "amber", color: "#d97706", label: "Ámbar" },
+  { id: "white", color: "#ffffff", label: "White" },
+  { id: "dark", color: "#0f172a", label: "Dark" },
+  { id: "cream", color: "#fef3c7", label: "Cream" },
+  { id: "vanilla", color: "#fef9ef", label: "Vanilla" },
+  { id: "blush", color: "#ffe4e6", label: "Blush" },
+  { id: "peach", color: "#ffedd5", label: "Peach" },
+  { id: "sand", color: "#f5e6d3", label: "Sand" },
+  { id: "lavender", color: "#ede9fe", label: "Lavender" },
+  { id: "mint", color: "#d1fae5", label: "Mint" },
+  { id: "sky", color: "#e0f2fe", label: "Sky" },
+  { id: "primary", color: "#ee5f2b", label: "Orange" },
+  { id: "rose", color: "#fda4af", label: "Rose" },
+  { id: "emerald", color: "#6ee7b7", label: "Emerald" },
+  { id: "violet", color: "#c4b5fd", label: "Violet" },
+  { id: "gold", color: "#fbbf24", label: "Gold" },
+  { id: "coral", color: "#fb7185", label: "Coral" },
+  { id: "teal", color: "#2dd4bf", label: "Teal" },
+  { id: "indigo", color: "#818cf8", label: "Indigo" },
 ];
 
 const ALIGN_OPTIONS = [
@@ -70,6 +70,12 @@ const AUTHOR_STYLES = [
   { id: "quoted", format: (a: string) => `"${a}"` },
 ];
 
+const GRAIN_LEVELS: { id: GrainLevel; label: string }[] = [
+  { id: "light", label: "Light" },
+  { id: "medium", label: "Medium" },
+  { id: "high", label: "High" },
+];
+
 const TEXT_SIZES = [
   { id: "sm", label: "A", size: "2xl" as const },
   { id: "md", label: "A", size: "3xl" as const },
@@ -82,7 +88,9 @@ export default function CustomizerScreen() {
   const previewRef = useRef<View>(null);
 
   const [userName, setUserName] = useState("Alex Chen");
-  const [selectedBg, setSelectedBg] = useState(BACKGROUND_OPTIONS[0]);
+  const [selectedBg, setSelectedBg] = useState(PremiumGradients[0]);
+  const [selectedBlob, setSelectedBlob] = useState(BlobGradients[0]);
+  const [useBlob, setUseBlob] = useState(true);
   const [selectedFont, setSelectedFont] = useState(FONT_OPTIONS[0]);
   const [selectedTextColor, setSelectedTextColor] = useState(TEXT_COLORS[0]);
   const [textAlign, setTextAlign] = useState("center");
@@ -91,6 +99,8 @@ export default function CustomizerScreen() {
   const [showLogo, setShowLogo] = useState(true);
   const [showQuoteMark, setShowQuoteMark] = useState(true);
   const [showSignature, setShowSignature] = useState(true);
+  const [showGrain, setShowGrain] = useState(true);
+  const [grainLevel, setGrainLevel] = useState<GrainLevel>("medium");
   const [isSaving, setIsSaving] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
 
@@ -167,7 +177,34 @@ export default function CustomizerScreen() {
 
   const isProcessing = isSaving || isSharing;
   const authorText = (Array.isArray(params.author) ? params.author[0] : params.author) || "Peter Drucker";
-  const isDarkBg = selectedBg.id === "midnight";
+  const isDarkBg = useBlob
+    ? selectedBlob.layers[0].colors[0] === "#0a001a" ||
+      selectedBlob.layers[0].colors[0] === "#1a0a00" ||
+      selectedBlob.layers[0].colors[0] === "#1a0020" ||
+      selectedBlob.layers[0].colors[0] === "#001122" ||
+      selectedBlob.layers[0].colors[0] === "#0d1b2a" ||
+      selectedBlob.layers[0].colors[0] === "#0a0015" ||
+      selectedBlob.layers[0].colors[0] === "#001220" ||
+      selectedBlob.layers[0].colors[0] === "#0a1a0a" ||
+      selectedBlob.layers[0].colors[0] === "#1a0a12" ||
+      selectedBlob.layers[0].colors[0] === "#1a0800" ||
+      selectedBlob.layers[0].colors[0] === "#1a0a0a"
+    : selectedBg.colors[0] === "#000011" ||
+      selectedBg.colors[0] === "#0c0c1d" ||
+      selectedBg.colors[0] === "#0a0015" ||
+      selectedBg.colors[0] === "#0d0008" ||
+      selectedBg.colors[0] === "#1a0a00" ||
+      selectedBg.colors[0] === "#1a1000" ||
+      selectedBg.colors[0] === "#1a0f05" ||
+      selectedBg.colors[0] === "#0a1a0a" ||
+      selectedBg.colors[0] === "#001220" ||
+      selectedBg.colors[0] === "#1a0a12" ||
+      selectedBg.colors[0] === "#1a0800" ||
+      selectedBg.colors[0] === "#1a0a0a" ||
+      selectedBg.colors[0] === "#0a0015" ||
+      selectedBg.colors[0] === "#1e293b" ||
+      selectedBg.colors[0] === "#001122" ||
+      selectedBg.colors[0] === "#0d0008";
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -186,84 +223,191 @@ export default function CustomizerScreen() {
           <View style={styles.previewSection}>
             <View style={styles.previewWrapper}>
               <View ref={previewRef} collapsable={false} style={styles.preview}>
-                <GradientBackground colors={selectedBg.colors} style={styles.previewGradient}>
-                  {showLogo && (
-                    <View style={styles.previewTop}>
-                      <MaterialIcons name="auto-awesome" size={20} color={Colors.primary} />
-                      <Typography
-                        size="xs"
-                        weight="bold"
-                        color={isDarkBg ? "rgba(255,255,255,0.6)" : "rgba(15, 23, 42, 0.6)"}
-                        style={styles.previewLogoText}
-                      >
-                        Shine On
-                      </Typography>
-                    </View>
-                  )}
-
-                  <View
-                    style={[
-                      styles.previewContent,
-                      {
-                        alignItems:
-                          textAlign === "left" ? "flex-start" : textAlign === "right" ? "flex-end" : "center",
-                      },
-                    ]}
+                {useBlob ? (
+                  <BlobGradient
+                    layers={selectedBlob.layers}
+                    grain={showGrain}
+                    grainLevel={grainLevel}
+                    style={styles.previewGradient}
                   >
-                    {showQuoteMark && (
-                      <MaterialIcons
-                        name="format-quote"
-                        size={40}
-                        color={Colors.primary}
-                        style={[
-                          styles.quoteIcon,
-                          textAlign === "left" && styles.quoteIconLeft,
-                          textAlign === "right" && styles.quoteIconRight,
-                        ]}
-                      />
+                    {showLogo && (
+                      <LinearGradient
+                        colors={["rgba(255,255,255,0.45)", "rgba(255,255,255,0.25)"]}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                        style={styles.previewTop}
+                      >
+                        <MaterialIcons name="auto-awesome" size={16} color={Colors.primary} />
+                        <Typography
+                          size="xs"
+                          weight="bold"
+                          color={Colors.slate[600]}
+                          style={styles.previewLogoText}
+                        >
+                          SHINE ON
+                        </Typography>
+                      </LinearGradient>
                     )}
-                    <Typography
-                      variant={selectedFont.variant}
-                      size={selectedTextSize.size}
-                      weight={selectedFont.variant === "display" ? "bold" : undefined}
-                      italic={selectedFont.variant === "serif" || selectedFont.variant === "playfair"}
-                      color={selectedTextColor.color}
-                      style={[styles.previewText, { textAlign: textAlign as any }]}
-                    >
-                      {params.text || "The best way to predict the future is to create it."}
-                    </Typography>
+
                     <View
                       style={[
-                        styles.previewDivider,
-                        textAlign === "left" && styles.previewDividerLeft,
-                        textAlign === "right" && styles.previewDividerRight,
+                        styles.previewContent,
+                        {
+                          alignItems:
+                            textAlign === "left"
+                              ? "flex-start"
+                              : textAlign === "right"
+                                ? "flex-end"
+                                : "center",
+                        },
                       ]}
-                    />
-                    <Typography
-                      size="lg"
-                      weight="medium"
-                      color={isDarkBg ? "#ffffff" : Colors.primary}
-                      style={{ textAlign: textAlign as any }}
                     >
-                      {selectedAuthorStyle.format(authorText)}
-                    </Typography>
-                  </View>
-
-                  {showSignature && (
-                    <View style={styles.previewBottom}>
+                      {showQuoteMark && (
+                        <MaterialIcons
+                          name="format-quote"
+                          size={40}
+                          color="rgba(255,255,255,0.5)"
+                          style={[
+                            styles.quoteIcon,
+                            textAlign === "left" && styles.quoteIconLeft,
+                            textAlign === "right" && styles.quoteIconRight,
+                          ]}
+                        />
+                      )}
                       <Typography
-                        size="xs"
-                        weight="medium"
-                        color={isDarkBg ? "rgba(255,255,255,0.5)" : Colors.slate[500]}
+                        variant={selectedFont.variant}
+                        size={selectedTextSize.size}
+                        weight={selectedFont.weight}
+                        italic={selectedFont.variant === "serif" || selectedFont.variant === "playfair"}
+                        color={selectedTextColor.color}
+                        style={[styles.previewText, { textAlign: textAlign as any }]}
                       >
-                        shared by{" "}
-                        <Typography size="xs" weight="medium" color={isDarkBg ? "#ffffff" : Colors.primary}>
-                          {userName}
-                        </Typography>
+                        {params.text || "The best way to predict the future is to create it."}
+                      </Typography>
+                      <View
+                        style={[
+                          styles.previewDivider,
+                          textAlign === "left" && styles.previewDividerLeft,
+                          textAlign === "right" && styles.previewDividerRight,
+                        ]}
+                      />
+                      <Typography
+                        size="lg"
+                        weight="medium"
+                        color="rgba(255,255,255,0.8)"
+                        style={{ textAlign: textAlign as any }}
+                      >
+                        {selectedAuthorStyle.format(authorText)}
                       </Typography>
                     </View>
-                  )}
-                </GradientBackground>
+
+                    {showSignature && (
+                      <View style={styles.previewBottom}>
+                        <Typography size="xs" weight="medium" color="rgba(255,255,255,0.5)">
+                          shared by{" "}
+                          <Typography size="xs" weight="medium" color="#ffffff">
+                            {userName}
+                          </Typography>
+                        </Typography>
+                      </View>
+                    )}
+                  </BlobGradient>
+                ) : (
+                  <GradientBackground
+                    colors={selectedBg.colors}
+                    start={selectedBg.start}
+                    end={selectedBg.end}
+                    grain={showGrain}
+                    grainLevel={grainLevel}
+                    style={styles.previewGradient}
+                  >
+                    {showLogo && (
+                      <LinearGradient
+                        colors={["rgba(255,255,255,0.45)", "rgba(255,255,255,0.25)"]}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                        style={styles.previewTop}
+                      >
+                        <MaterialIcons name="wb-sunny" size={16} color={Colors.primary} />
+                        <Typography
+                          size="xs"
+                          weight="bold"
+                          color={isDarkBg ? "rgba(255,255,255,0.6)" : Colors.slate[600]}
+                          style={styles.previewLogoText}
+                        >
+                          SHINE ON
+                        </Typography>
+                      </LinearGradient>
+                    )}
+
+                    <View
+                      style={[
+                        styles.previewContent,
+                        {
+                          alignItems:
+                            textAlign === "left"
+                              ? "flex-start"
+                              : textAlign === "right"
+                                ? "flex-end"
+                                : "center",
+                        },
+                      ]}
+                    >
+                      {showQuoteMark && (
+                        <MaterialIcons
+                          name="format-quote"
+                          size={40}
+                          color={Colors.primary}
+                          style={[
+                            styles.quoteIcon,
+                            textAlign === "left" && styles.quoteIconLeft,
+                            textAlign === "right" && styles.quoteIconRight,
+                          ]}
+                        />
+                      )}
+                      <Typography
+                        variant={selectedFont.variant}
+                        size={selectedTextSize.size}
+                        weight={selectedFont.weight}
+                        italic={selectedFont.variant === "serif" || selectedFont.variant === "playfair"}
+                        color={selectedTextColor.color}
+                        style={[styles.previewText, { textAlign: textAlign as any }]}
+                      >
+                        {params.text || "The best way to predict the future is to create it."}
+                      </Typography>
+                      <View
+                        style={[
+                          styles.previewDivider,
+                          textAlign === "left" && styles.previewDividerLeft,
+                          textAlign === "right" && styles.previewDividerRight,
+                        ]}
+                      />
+                      <Typography
+                        size="lg"
+                        weight="medium"
+                        color={isDarkBg ? "#ffffff" : Colors.primary}
+                        style={{ textAlign: textAlign as any }}
+                      >
+                        {selectedAuthorStyle.format(authorText)}
+                      </Typography>
+                    </View>
+
+                    {showSignature && (
+                      <View style={styles.previewBottom}>
+                        <Typography
+                          size="xs"
+                          weight="medium"
+                          color={isDarkBg ? "rgba(255,255,255,0.5)" : Colors.slate[500]}
+                        >
+                          shared by{" "}
+                          <Typography size="xs" weight="medium" color={isDarkBg ? "#ffffff" : Colors.primary}>
+                            {userName}
+                          </Typography>
+                        </Typography>
+                      </View>
+                    )}
+                  </GradientBackground>
+                )}
               </View>
             </View>
             <Typography size="sm" weight="medium" color={Colors.slate[500]} style={styles.previewLabel}>
@@ -416,34 +560,67 @@ export default function CustomizerScreen() {
               </ScrollView>
             </View>
 
-            {/* Background */}
+            {/* Backgrounds */}
             <View style={styles.controlSection}>
               <Typography size="base" weight="bold" style={styles.sectionLabel}>
-                Background
+                Backgrounds
               </Typography>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.optionsRow}
               >
-                {BACKGROUND_OPTIONS.map((bg) => (
+                {BlobGradients.map((blob) => (
                   <TouchableOpacity
-                    key={bg.id}
+                    key={`blob-${blob.id}`}
+                    style={styles.optionItem}
+                    onPress={() => {
+                      setSelectedBlob(blob);
+                      setUseBlob(true);
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    }}
+                    disabled={isProcessing}
+                  >
+                    <BlobGradient
+                      layers={blob.layers}
+                      style={[
+                        styles.optionCircle,
+                        useBlob && selectedBlob.id === blob.id && styles.optionCircleActive,
+                      ]}
+                    />
+                    <Typography
+                      size="xs"
+                      weight={useBlob && selectedBlob.id === blob.id ? "bold" : "medium"}
+                      color={useBlob && selectedBlob.id === blob.id ? Colors.slate[900] : Colors.slate[500]}
+                    >
+                      {blob.name}
+                    </Typography>
+                  </TouchableOpacity>
+                ))}
+                {PremiumGradients.map((bg) => (
+                  <TouchableOpacity
+                    key={`grad-${bg.id}`}
                     style={styles.optionItem}
                     onPress={() => {
                       setSelectedBg(bg);
+                      setUseBlob(false);
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                     }}
                     disabled={isProcessing}
                   >
                     <GradientBackground
                       colors={bg.colors}
-                      style={[styles.optionCircle, selectedBg.id === bg.id && styles.optionCircleActive]}
+                      start={bg.start}
+                      end={bg.end}
+                      style={[
+                        styles.optionCircle,
+                        !useBlob && selectedBg.id === bg.id && styles.optionCircleActive,
+                      ]}
                     />
                     <Typography
                       size="xs"
-                      weight={selectedBg.id === bg.id ? "bold" : "medium"}
-                      color={selectedBg.id === bg.id ? Colors.slate[900] : Colors.slate[500]}
+                      weight={!useBlob && selectedBg.id === bg.id ? "bold" : "medium"}
+                      color={!useBlob && selectedBg.id === bg.id ? Colors.slate[900] : Colors.slate[500]}
                     >
                       {bg.name}
                     </Typography>
@@ -537,6 +714,47 @@ export default function CustomizerScreen() {
                   </Typography>
                 </TouchableOpacity>
               </View>
+              <View style={styles.toggleRow}>
+                <TouchableOpacity
+                  style={[styles.toggleButton, showGrain && styles.toggleButtonActive]}
+                  onPress={async () => {
+                    setShowGrain(await handleToggle(showGrain));
+                  }}
+                  disabled={isProcessing}
+                >
+                  <MaterialIcons name="grain" size={20} color={showGrain ? "#fff" : Colors.slate[600]} />
+                  <Typography size="xs" weight="bold" color={showGrain ? "#fff" : Colors.slate[600]}>
+                    Grain
+                  </Typography>
+                </TouchableOpacity>
+              </View>
+              {showGrain && (
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.optionsRow}
+                >
+                  {GRAIN_LEVELS.map((gl) => (
+                    <TouchableOpacity
+                      key={gl.id}
+                      style={[styles.fontButton, grainLevel === gl.id && styles.fontButtonActive]}
+                      onPress={() => {
+                        setGrainLevel(gl.id);
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      }}
+                      disabled={isProcessing}
+                    >
+                      <Typography
+                        size="sm"
+                        weight={grainLevel === gl.id ? "bold" : "medium"}
+                        color={grainLevel === gl.id ? "#fff" : Colors.slate[900]}
+                      >
+                        {gl.label}
+                      </Typography>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              )}
             </View>
           </View>
           <View style={styles.spacer} />
@@ -624,11 +842,18 @@ const styles = StyleSheet.create({
   },
   previewTop: {
     flexDirection: "row",
-    gap: Spacing.xs,
+    gap: 6,
     alignItems: "center",
-    opacity: 0.6,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
+    borderRadius: BorderRadius.full,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.3)",
   },
   previewLogoText: {
+    fontSize: 12,
+    fontFamily: "PlusJakartaSans_700Bold",
+    color: Colors.slate[600],
     letterSpacing: 2,
     textTransform: "uppercase",
   },
@@ -676,12 +901,6 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   sectionLabel: {
-    paddingHorizontal: Spacing.xs,
-  },
-  sectionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
     paddingHorizontal: Spacing.xs,
   },
   inputWrapper: {
