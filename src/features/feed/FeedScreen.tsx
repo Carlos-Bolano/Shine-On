@@ -13,16 +13,39 @@ import {
   View,
   ViewToken,
 } from "react-native";
+import { BlobGradient } from "../../components/BlobGradient";
 import { GradientBackground } from "../../components/GradientBackground";
+import { GrainLevel } from "../../components/GrainOverlay";
 import { Typography } from "../../components/Typography";
 import { MOCK_CATEGORIES } from "../../core/database/mockData";
 import { MockPhrasesRepository } from "../../core/database/mockPhrasesRepository";
 import { Category, Phrase } from "../../core/database/types";
 import { Storage } from "../../core/storage/storage";
-import { BorderRadius, Colors, Spacing } from "../../core/theme";
+import { BlobGradients, BorderRadius, Colors, PremiumGradients, Spacing } from "../../core/theme";
+import { resolveTextColor } from "../../core/theme/quoteStyleTokens";
+import { QUOTE_TEXT_SIZES, QuoteTextSizeKey } from "../../core/theme/quoteTextSizes";
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get("window");
 const repository = new MockPhrasesRepository();
+
+const FONT_FAMILY_MAP: Record<string, { variant: any; weight: any }> = {
+  poppins: { variant: "poppins", weight: "bold" },
+  jakarta: { variant: "display", weight: "bold" },
+  dmSerif: { variant: "dmSerif", weight: "regular" },
+  serif: { variant: "serif", weight: "regular" },
+  playfair: { variant: "playfair", weight: "bold" },
+  cormorant: { variant: "cormorant", weight: "bold" },
+  lora: { variant: "lora", weight: "semiBold" },
+  nunito: { variant: "nunito", weight: "bold" },
+  mono: { variant: "mono", weight: "regular" },
+};
+
+const AUTHOR_FORMATS: Record<string, (author: string) => string> = {
+  dash: (a) => `\u2014 ${a}`,
+  by: (a) => `\u2014 by ${a}`,
+  name: (a) => a,
+  quoted: (a) => `"${a}"`,
+};
 
 interface FeedItemProps {
   phrase: Phrase;
@@ -52,6 +75,17 @@ const FeedItem: React.FC<FeedItemProps> = ({
   const lastTap = useRef<number>(0);
   const entryAnim = useRef<Animated.CompositeAnimation | null>(null);
   const burstAnim = useRef<Animated.CompositeAnimation | null>(null);
+
+  const { style } = phrase;
+  const fontConfig = FONT_FAMILY_MAP[style.fontFamily] || FONT_FAMILY_MAP.serif;
+  const textSizeConfig = QUOTE_TEXT_SIZES[style.fontSize as QuoteTextSizeKey] || QUOTE_TEXT_SIZES.md;
+  const textSize = textSizeConfig.typographySize;
+  const textLineHeight = textSizeConfig.lineHeight;
+  const textColorHex = resolveTextColor(style.textColor);
+
+  const isBlob = BlobGradients.some((b) => b.id === style.backgroundId);
+  const blobConfig = BlobGradients.find((b) => b.id === style.backgroundId);
+  const premiumConfig = PremiumGradients.find((p) => p.id === style.backgroundId) || PremiumGradients[0];
 
   useEffect(() => {
     if (isActive) {
@@ -147,54 +181,100 @@ const FeedItem: React.FC<FeedItemProps> = ({
     outputRange: [0, 1, 1],
   });
 
-  return (
-    <GradientBackground colors={category.gradients} style={[styles.itemContainer, { height: itemHeight }]}>
-      <TouchableOpacity activeOpacity={1} onPress={handleDoubleTap} style={styles.itemTouchable}>
-        <Animated.View
-          style={[
-            styles.content,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateY: slideAnim }],
-            },
-          ]}
-        >
+  const contentAlignment =
+    style.textAlign === "left" ? "flex-start" : style.textAlign === "right" ? "flex-end" : "center";
+
+  const renderContent = () => (
+    <TouchableOpacity activeOpacity={1} onPress={handleDoubleTap} style={styles.itemTouchable}>
+      <Animated.View
+        style={[
+          styles.content,
+          {
+            alignItems: contentAlignment as any,
+            opacity: fadeAnim,
+            transform: [{ translateY: slideAnim }],
+          },
+        ]}
+      >
+        {style.showQuotes && (
           <View style={styles.quoteMarkContainer}>
-            <Text style={styles.quoteMark}>{"\u201C"}</Text>
+            <MaterialIcons
+              name="format-quote"
+              size={40}
+              color={textColorHex}
+              style={{ opacity: 0.4 }}
+            />
           </View>
+        )}
 
-          <Typography variant="serif" size="5xl" weight="regular" italic={true} style={styles.phraseText}>
-            {phrase.text}
-          </Typography>
-
-          {phrase.author && phrase.author !== "Unknown" && (
-            <View style={styles.authorContainer}>
-              <View style={styles.authorDivider} />
-              <Typography variant="dmSans" size="base" weight="medium" color={Colors.slate[600]}>
-                {phrase.author}
-              </Typography>
-            </View>
-          )}
-
-          <View style={styles.divider} />
-        </Animated.View>
-
-        {/* Center heart burst animation */}
-        <Animated.View
-          style={[
-            styles.heartBurst,
-            {
-              opacity: heartOpacity,
-              transform: [{ scale: heartScale }],
-            },
-          ]}
-          pointerEvents="none"
+        <Typography
+          variant={fontConfig.variant}
+          size={textSize as any}
+          weight={fontConfig.weight}
+          italic={style.fontFamily === "serif" || style.fontFamily === "playfair"}
+          color={textColorHex}
+          style={[styles.phraseText, { textAlign: style.textAlign as any, lineHeight: textLineHeight }]}
         >
-          <MaterialIcons name="favorite" size={100} color={Colors.primary} />
-        </Animated.View>
-      </TouchableOpacity>
+          {phrase.text}
+        </Typography>
 
-      {/* Old-style side buttons */}
+        {phrase.author && phrase.author !== "Unknown" && (
+          <View style={[styles.authorContainer, { alignItems: contentAlignment as any }]}>
+            <View style={[styles.authorDivider, { backgroundColor: textColorHex, opacity: 0.4 }]} />
+            <Typography
+              variant="dmSans"
+              size="base"
+              weight="medium"
+              color={textColorHex}
+              style={{ opacity: 0.8 }}
+            >
+              {AUTHOR_FORMATS[style.authorStyle]?.(phrase.author) || phrase.author}
+            </Typography>
+          </View>
+        )}
+      </Animated.View>
+
+      <Animated.View
+        style={[
+          styles.heartBurst,
+          {
+            opacity: heartOpacity,
+            transform: [{ scale: heartScale }],
+          },
+        ]}
+        pointerEvents="none"
+      >
+        <MaterialIcons name="favorite" size={100} color={Colors.primary} />
+      </Animated.View>
+    </TouchableOpacity>
+  );
+
+  const backgroundStyle = [styles.itemContainer, { height: itemHeight }];
+
+  return (
+    <>
+      {isBlob && blobConfig ? (
+        <BlobGradient
+          layers={blobConfig.layers}
+          grain={style.showGrain}
+          grainLevel={style.grainLevel as GrainLevel}
+          style={backgroundStyle}
+        >
+          {renderContent()}
+        </BlobGradient>
+      ) : (
+        <GradientBackground
+          colors={premiumConfig.colors}
+          start={premiumConfig.start}
+          end={premiumConfig.end}
+          grain={style.showGrain}
+          grainLevel={style.grainLevel as GrainLevel}
+          style={backgroundStyle}
+        >
+          {renderContent()}
+        </GradientBackground>
+      )}
+
       <View style={styles.sideButtons}>
         <View style={styles.buttonGroup}>
           <TouchableOpacity onPress={handleLikePress}>
@@ -233,7 +313,7 @@ const FeedItem: React.FC<FeedItemProps> = ({
           </Typography>
         </View>
 
-        <View style={styles.buttonGroup}>
+        {/* <View style={styles.buttonGroup}>
           <TouchableOpacity onPress={() => handleReset()}>
             <View style={styles.buttonCircle}>
               <MaterialIcons name="delete" size={24} color={Colors.slate[900]} />
@@ -242,9 +322,9 @@ const FeedItem: React.FC<FeedItemProps> = ({
           <Typography size="xs" weight="bold" color={Colors.slate[700]}>
             Reset
           </Typography>
-        </View>
+        </View> */}
       </View>
-    </GradientBackground>
+    </>
   );
 };
 
@@ -287,6 +367,7 @@ export default function FeedScreen() {
         phraseId: phrase.id,
         text: phrase.text,
         author: phrase.author,
+        style: JSON.stringify(phrase.style),
       },
     });
   };
@@ -345,7 +426,6 @@ export default function FeedScreen() {
         windowSize={3}
       />
 
-      {/* Header */}
       <View style={styles.header}>
         <View style={styles.headerBadge}>
           <MaterialIcons name="wb-sunny" size={16} color={Colors.primary} />
@@ -373,7 +453,7 @@ const styles = StyleSheet.create({
   content: {
     alignItems: "center",
     maxWidth: "85%",
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.sm,
   },
   quoteMarkContainer: {
     marginBottom: Spacing.md,
@@ -381,30 +461,21 @@ const styles = StyleSheet.create({
   quoteMark: {
     fontSize: 64,
     fontFamily: "Lora_400Regular",
-    color: Colors.primary,
-    opacity: 0.3,
     lineHeight: 70,
   },
-  phraseText: {
-    textAlign: "center",
-    lineHeight: 64,
-  },
+  phraseText: {},
   authorContainer: {
-    alignItems: "center",
     marginTop: Spacing.xl,
     gap: Spacing.sm,
   },
   authorDivider: {
     width: 24,
     height: 2,
-    backgroundColor: Colors.primary,
-    opacity: 0.4,
     borderRadius: 1,
   },
   divider: {
     width: 48,
     height: 4,
-    backgroundColor: "rgba(238, 95, 43, 0.4)",
     borderRadius: 2,
     marginTop: Spacing.lg,
   },
@@ -465,25 +536,5 @@ const styles = StyleSheet.create({
     color: Colors.slate[600],
     letterSpacing: 2,
     textTransform: "uppercase",
-  },
-  progressContainer: {
-    position: "absolute",
-    bottom: Spacing.xxl,
-    left: 0,
-    right: 0,
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 6,
-    zIndex: 10,
-  },
-  progressDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: "rgba(255, 255, 255, 0.4)",
-  },
-  progressDotActive: {
-    width: 20,
-    backgroundColor: Colors.primary,
   },
 });
