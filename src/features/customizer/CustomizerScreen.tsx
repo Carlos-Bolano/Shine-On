@@ -3,12 +3,12 @@ import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import * as MediaLibrary from "expo-media-library";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import * as Sharing from "expo-sharing";
 import React, { useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   ScrollView,
-  Share,
   StyleSheet,
   TextInput,
   TouchableOpacity,
@@ -125,9 +125,9 @@ export default function CustomizerScreen() {
       const uri = await captureImage();
       if (!uri) return;
 
-      await Share.share({
-        url: uri,
-        message: "Check out my quote from Shine On!",
+      await Sharing.shareAsync(uri, {
+        mimeType: "image/png",
+        dialogTitle: "Compartir_quote_de_Shine_On",
       });
 
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
