@@ -4,7 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as MediaLibrary from "expo-media-library";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import * as Sharing from "expo-sharing";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -21,7 +21,11 @@ import { GradientBackground } from "../../components/GradientBackground";
 import { GrainLevel } from "../../components/GrainOverlay";
 import { PremiumButton } from "../../components/PremiumButton";
 import { Typography } from "../../components/Typography";
+import { QuoteStyle } from "../../core/database/types";
+import { Storage } from "../../core/storage/storage";
 import { BlobGradients, BorderRadius, Colors, PremiumGradients, Spacing } from "../../core/theme";
+import { GRAIN_OPTIONS, TEXT_COLOR_OPTIONS } from "../../core/theme/quoteStyleTokens";
+import { QUOTE_TEXT_SIZES, QuoteTextSizeKey } from "../../core/theme/quoteTextSizes";
 
 const FONT_OPTIONS = [
   { id: "poppins", name: "Poppins", variant: "poppins" as const, weight: "bold" as const },
@@ -36,31 +40,10 @@ const FONT_OPTIONS = [
   { id: "mono", name: "Mono", variant: "mono" as const, weight: "regular" as const },
 ];
 
-const TEXT_COLORS = [
-  { id: "white", color: "#ffffff", label: "White" },
-  { id: "dark", color: "#0f172a", label: "Dark" },
-  { id: "cream", color: "#fef3c7", label: "Cream" },
-  { id: "vanilla", color: "#fef9ef", label: "Vanilla" },
-  { id: "blush", color: "#ffe4e6", label: "Blush" },
-  { id: "peach", color: "#ffedd5", label: "Peach" },
-  { id: "sand", color: "#f5e6d3", label: "Sand" },
-  { id: "lavender", color: "#ede9fe", label: "Lavender" },
-  { id: "mint", color: "#d1fae5", label: "Mint" },
-  { id: "sky", color: "#e0f2fe", label: "Sky" },
-  { id: "primary", color: "#ee5f2b", label: "Orange" },
-  { id: "rose", color: "#fda4af", label: "Rose" },
-  { id: "emerald", color: "#6ee7b7", label: "Emerald" },
-  { id: "violet", color: "#c4b5fd", label: "Violet" },
-  { id: "gold", color: "#fbbf24", label: "Gold" },
-  { id: "coral", color: "#fb7185", label: "Coral" },
-  { id: "teal", color: "#2dd4bf", label: "Teal" },
-  { id: "indigo", color: "#818cf8", label: "Indigo" },
-];
-
 const ALIGN_OPTIONS = [
-  { id: "left", icon: "format-align-left" as const },
-  { id: "center", icon: "format-align-center" as const },
-  { id: "right", icon: "format-align-right" as const },
+  { id: "left" as const, icon: "format-align-left" as const },
+  { id: "center" as const, icon: "format-align-center" as const },
+  { id: "right" as const, icon: "format-align-right" as const },
 ];
 
 const AUTHOR_STYLES = [
@@ -70,16 +53,12 @@ const AUTHOR_STYLES = [
   { id: "quoted", format: (a: string) => `"${a}"` },
 ];
 
-const GRAIN_LEVELS: { id: GrainLevel; label: string }[] = [
-  { id: "light", label: "Light" },
-  { id: "medium", label: "Medium" },
-  { id: "high", label: "High" },
-];
-
 const TEXT_SIZES = [
-  { id: "sm", label: "A", size: "2xl" as const },
-  { id: "md", label: "A", size: "3xl" as const },
-  { id: "lg", label: "A", size: "4xl" as const },
+  { id: "xs", label: "XS", size: QUOTE_TEXT_SIZES.xs.typographySize },
+  { id: "sm", label: "SM", size: QUOTE_TEXT_SIZES.sm.typographySize },
+  { id: "md", label: "MD", size: QUOTE_TEXT_SIZES.md.typographySize },
+  { id: "lg", label: "LG", size: QUOTE_TEXT_SIZES.lg.typographySize },
+  { id: "xl", label: "XL", size: QUOTE_TEXT_SIZES.xl.typographySize },
 ];
 
 export default function CustomizerScreen() {
@@ -87,22 +66,62 @@ export default function CustomizerScreen() {
   const params = useLocalSearchParams();
   const previewRef = useRef<View>(null);
 
-  const [userName, setUserName] = useState("Alex Chen");
-  const [selectedBg, setSelectedBg] = useState(PremiumGradients[0]);
-  const [selectedBlob, setSelectedBlob] = useState(BlobGradients[0]);
-  const [useBlob, setUseBlob] = useState(true);
-  const [selectedFont, setSelectedFont] = useState(FONT_OPTIONS[0]);
-  const [selectedTextColor, setSelectedTextColor] = useState(TEXT_COLORS[0]);
-  const [textAlign, setTextAlign] = useState("center");
+  const phraseStyle = useMemo(() => {
+    try {
+      const raw = Array.isArray(params.style) ? params.style[0] : params.style;
+      return raw ? (JSON.parse(raw) as QuoteStyle) : null;
+    } catch {
+      return null;
+    }
+  }, [params.style]);
+
+  const initialFont = useMemo(() => {
+    if (!phraseStyle) return FONT_OPTIONS[0];
+    return FONT_OPTIONS.find((f) => f.id === phraseStyle.fontFamily) || FONT_OPTIONS[0];
+  }, [phraseStyle]);
+
+  const initialTextColor = useMemo(() => {
+    if (!phraseStyle) return TEXT_COLOR_OPTIONS[0];
+    return TEXT_COLOR_OPTIONS.find((tc) => tc.id === phraseStyle.textColor) || TEXT_COLOR_OPTIONS[0];
+  }, [phraseStyle]);
+
+  const initialTextSize = useMemo(() => {
+    if (!phraseStyle) return TEXT_SIZES[1];
+    return TEXT_SIZES.find((ts) => ts.id === phraseStyle.fontSize) || TEXT_SIZES[1];
+  }, [phraseStyle]);
+
+  const initialBackground = useMemo(() => {
+    if (!phraseStyle) return { blob: BlobGradients[0], bg: PremiumGradients[0], useBlob: true };
+    const blobMatch = BlobGradients.find((b) => b.id === phraseStyle.backgroundId);
+    if (blobMatch) return { blob: blobMatch, bg: PremiumGradients[0], useBlob: true };
+    const premiumMatch = PremiumGradients.find((p) => p.id === phraseStyle.backgroundId);
+    return { blob: BlobGradients[0], bg: premiumMatch || PremiumGradients[0], useBlob: false };
+  }, [phraseStyle]);
+
+  const [userName, setUserName] = useState("");
+  const [selectedBg, setSelectedBg] = useState(initialBackground.bg);
+  const [selectedBlob, setSelectedBlob] = useState(initialBackground.blob);
+  const [useBlob, setUseBlob] = useState(initialBackground.useBlob);
+  const [selectedFont, setSelectedFont] = useState(initialFont);
+  const [selectedTextColor, setSelectedTextColor] = useState(initialTextColor);
+  const [textAlign, setTextAlign] = useState<"left" | "center" | "right">(phraseStyle?.textAlign || "center");
   const [selectedAuthorStyle, setSelectedAuthorStyle] = useState(AUTHOR_STYLES[0]);
-  const [selectedTextSize, setSelectedTextSize] = useState(TEXT_SIZES[1]);
-  const [showLogo, setShowLogo] = useState(true);
-  const [showQuoteMark, setShowQuoteMark] = useState(true);
+  const [selectedTextSize, setSelectedTextSize] = useState(initialTextSize);
+  const [showLogo, setShowLogo] = useState(phraseStyle?.showLogo ?? true);
+  const [showQuoteMark, setShowQuoteMark] = useState(phraseStyle?.showQuotes ?? true);
   const [showSignature, setShowSignature] = useState(true);
-  const [showGrain, setShowGrain] = useState(true);
-  const [grainLevel, setGrainLevel] = useState<GrainLevel>("medium");
+  const [showGrain, setShowGrain] = useState(phraseStyle?.showGrain ?? true);
+  const [grainLevel, setGrainLevel] = useState<GrainLevel>(phraseStyle?.grainLevel || "medium");
   const [isSaving, setIsSaving] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
+
+  useEffect(() => {
+    Storage.getOnboardingSettings().then((settings) => {
+      if (settings?.userName) {
+        setUserName(settings.userName);
+      }
+    });
+  }, []);
 
   const captureImage = async () => {
     try {
@@ -280,7 +299,13 @@ export default function CustomizerScreen() {
                         weight={selectedFont.weight}
                         italic={selectedFont.variant === "serif" || selectedFont.variant === "playfair"}
                         color={selectedTextColor.color}
-                        style={[styles.previewText, { textAlign: textAlign as any }]}
+                        style={[
+                          styles.previewText,
+                          {
+                            textAlign: textAlign as any,
+                            lineHeight: QUOTE_TEXT_SIZES[selectedTextSize.id as QuoteTextSizeKey]?.lineHeight,
+                          },
+                        ]}
                       >
                         {params.text || "The best way to predict the future is to create it."}
                       </Typography>
@@ -371,7 +396,13 @@ export default function CustomizerScreen() {
                         weight={selectedFont.weight}
                         italic={selectedFont.variant === "serif" || selectedFont.variant === "playfair"}
                         color={selectedTextColor.color}
-                        style={[styles.previewText, { textAlign: textAlign as any }]}
+                        style={[
+                          styles.previewText,
+                          {
+                            textAlign: textAlign as any,
+                            lineHeight: QUOTE_TEXT_SIZES[selectedTextSize.id as QuoteTextSizeKey]?.lineHeight,
+                          },
+                        ]}
                       >
                         {params.text || "The best way to predict the future is to create it."}
                       </Typography>
@@ -416,24 +447,6 @@ export default function CustomizerScreen() {
           </View>
 
           <View style={styles.controls}>
-            {/* Name Input */}
-            <View style={styles.controlSection}>
-              <Typography size="base" weight="bold" style={styles.sectionLabel}>
-                Personalize
-              </Typography>
-              <View style={styles.inputWrapper}>
-                <MaterialIcons name="person" size={24} color={Colors.primary} style={styles.inputIcon} />
-                <TextInput
-                  style={styles.input}
-                  value={userName}
-                  onChangeText={setUserName}
-                  placeholder="Add your name"
-                  placeholderTextColor={Colors.slate[400]}
-                  editable={!isProcessing}
-                />
-              </View>
-            </View>
-
             {/* Text Alignment */}
             <View style={styles.controlSection}>
               <Typography size="base" weight="bold" style={styles.sectionLabel}>
@@ -470,7 +483,7 @@ export default function CustomizerScreen() {
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.optionsRow}
               >
-                {TEXT_COLORS.map((tc) => (
+                {TEXT_COLOR_OPTIONS.map((tc) => (
                   <TouchableOpacity
                     key={tc.id}
                     style={styles.optionItem}
@@ -517,7 +530,7 @@ export default function CustomizerScreen() {
                     disabled={isProcessing}
                   >
                     <Typography
-                      size={ts.id === "sm" ? "sm" : ts.id === "md" ? "base" : "xl"}
+                      size="xs"
                       weight="bold"
                       color={selectedTextSize.id === ts.id ? "#fff" : Colors.slate[600]}
                     >
@@ -734,7 +747,7 @@ export default function CustomizerScreen() {
                   showsHorizontalScrollIndicator={false}
                   contentContainerStyle={styles.optionsRow}
                 >
-                  {GRAIN_LEVELS.map((gl) => (
+                  {GRAIN_OPTIONS.map((gl) => (
                     <TouchableOpacity
                       key={gl.id}
                       style={[styles.fontButton, grainLevel === gl.id && styles.fontButtonActive]}
@@ -773,11 +786,11 @@ export default function CustomizerScreen() {
                 <MaterialIcons name="save-alt" size={20} color={Colors.primary} />
               )}
               <Typography size="sm" weight="bold" color={Colors.primary}>
-                {isSaving ? "Guardando..." : "Guardar"}
+                {isSaving ? "Saving..." : "Save"}
               </Typography>
             </TouchableOpacity>
             <PremiumButton
-              title={isSharing ? "Compartiendo..." : "Compartir"}
+              title={isSharing ? "Sharing..." : "Share"}
               onPress={handleShare}
               style={styles.primaryButton}
               disabled={isProcessing}
@@ -822,7 +835,7 @@ const styles = StyleSheet.create({
   },
   previewWrapper: {
     width: "100%",
-    maxWidth: 320,
+    maxWidth: 340,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.2,
@@ -836,7 +849,7 @@ const styles = StyleSheet.create({
   },
   previewGradient: {
     flex: 1,
-    padding: Spacing.xl,
+    padding: Spacing.lg,
     justifyContent: "space-between",
     alignItems: "center",
   },
@@ -873,9 +886,7 @@ const styles = StyleSheet.create({
   quoteIconRight: {
     alignSelf: "flex-end",
   },
-  previewText: {
-    lineHeight: 40,
-  },
+  previewText: {},
   previewDivider: {
     width: 48,
     height: 4,
@@ -966,9 +977,8 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.md,
-    paddingBottom: Spacing.xxl,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.md,
     backgroundColor: Colors.background.light,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: -4 },
@@ -1006,8 +1016,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.xs,
   },
   alignButton: {
-    width: 48,
-    height: 48,
+    width: 45,
+    height: 45,
     borderRadius: BorderRadius.default,
     backgroundColor: "rgba(238, 95, 43, 0.1)",
     borderWidth: 1,
