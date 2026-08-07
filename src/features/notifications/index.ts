@@ -1,4 +1,5 @@
 import { Platform } from "react-native";
+import { getLanguage } from "@/src/core/i18n";
 
 export async function scheduleNotifications(
   frequency: number,
@@ -38,7 +39,7 @@ export async function scheduleNotifications(
       await Notifications.scheduleNotificationAsync({
         content: {
           title: "Your daily inspiration ✨",
-          body: phrase.text.en,
+          body: getLanguage() === "es" ? phrase.text.es : phrase.text.en,
           data: { phraseId: phrase.id },
         },
         trigger: {

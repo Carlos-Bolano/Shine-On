@@ -1,12 +1,12 @@
 import { MaterialIcons } from "@expo/vector-icons";
-import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import * as Haptics from "expo-haptics";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
   Dimensions,
   FlatList,
+  Share,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -24,6 +24,7 @@ import { Storage } from "../../core/storage/storage";
 import { BlobGradients, BorderRadius, Colors, PremiumGradients, Spacing } from "../../core/theme";
 import { resolveTextColor } from "../../core/theme/quoteStyleTokens";
 import { QUOTE_TEXT_SIZES, QuoteTextSizeKey } from "../../core/theme/quoteTextSizes";
+import { useTranslation } from "../../core/i18n";
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get("window");
 const repository = new MockPhrasesRepository();
@@ -53,6 +54,7 @@ interface FeedItemProps {
   isLiked: boolean;
   onLike: () => void;
   onCustomize: () => void;
+  onShare: () => void;
   handleReset: () => void;
   isActive: boolean;
   itemHeight: number;
@@ -64,10 +66,12 @@ const FeedItem: React.FC<FeedItemProps> = ({
   isLiked,
   onLike,
   onCustomize,
+  onShare,
   handleReset,
   isActive,
   itemHeight,
 }) => {
+  const { t, language } = useTranslation();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
   const likeScale = useRef(new Animated.Value(1)).current;
@@ -215,7 +219,7 @@ const FeedItem: React.FC<FeedItemProps> = ({
           color={textColorHex}
           style={[styles.phraseText, { textAlign: style.textAlign as any, lineHeight: textLineHeight }]}
         >
-          {phrase.text.en}
+          {language === "es" ? phrase.text.es : phrase.text.en}
         </Typography>
 
         {phrase.author && phrase.author !== "Unknown" && (
@@ -298,18 +302,18 @@ const FeedItem: React.FC<FeedItemProps> = ({
             </View>
           </TouchableOpacity>
           <Typography size="xs" weight="bold" color={Colors.slate[700]}>
-            Style
+            {t("feed.action.customize")}
           </Typography>
         </View>
 
         <View style={styles.buttonGroup}>
-          <TouchableOpacity onPress={onCustomize}>
+          <TouchableOpacity onPress={onShare}>
             <View style={styles.buttonCircle}>
               <MaterialIcons name="share" size={24} color={Colors.slate[900]} />
             </View>
           </TouchableOpacity>
           <Typography size="xs" weight="bold" color={Colors.slate[700]}>
-            Share
+            {t("feed.action.share")}
           </Typography>
         </View>
 
@@ -330,8 +334,12 @@ const FeedItem: React.FC<FeedItemProps> = ({
 
 export default function FeedScreen() {
   const router = useRouter();
-  const tabBarHeight = useBottomTabBarHeight();
-  const itemHeight = SCREEN_HEIGHT - tabBarHeight;
+  const { t, language } = useTranslation();
+  const { categoryIds } = useLocalSearchParams<{ categoryIds?: string }>();
+  // Floating capsule nav is absolute-positioned — use full screen height
+  // Add bottom padding so action buttons aren't hidden behind the capsule
+  const CAPSULE_HEIGHT = 80;
+  const itemHeight = SCREEN_HEIGHT;
   const [phrases, setPhrases] = useState<Phrase[]>([]);
   const [likedPhrases, setLikedPhrases] = useState<string[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -340,13 +348,14 @@ export default function FeedScreen() {
   useEffect(() => {
     const load = async () => {
       const settings = await Storage.getOnboardingSettings();
-      const data = await repository.getPhrases(settings?.selectedCategories);
+      const categoryFilter = categoryIds ? [categoryIds] : settings?.selectedCategories;
+      const data = await repository.getPhrases(categoryFilter);
       setPhrases(data);
       const liked = await Storage.getLikedPhrases();
       setLikedPhrases(liked);
     };
     load();
-  }, []);
+  }, [categoryIds]);
 
   const handleLike = async (phraseId: string) => {
     await Storage.toggleLikedPhrase(phraseId);
@@ -365,11 +374,22 @@ export default function FeedScreen() {
       pathname: "/customizer",
       params: {
         phraseId: phrase.id,
-        text: phrase.text.en,
+        text: language === "es" ? phrase.text.es : phrase.text.en,
         author: phrase.author,
         style: JSON.stringify(phrase.style),
       },
     });
+  };
+
+  const handleShare = async (phrase: Phrase) => {
+    try {
+      const text = language === "es" ? phrase.text.es : phrase.text.en;
+      await Share.share({
+        message: `"${text}" — ${phrase.author}\n\nShared via Shine On ✨`,
+      });
+    } catch {
+      // User cancelled or share failed — no action needed
+    }
   };
 
   const handleReset = async () => {
@@ -399,6 +419,7 @@ export default function FeedScreen() {
         isLiked={likedPhrases.includes(item.id)}
         onLike={() => handleLike(item.id)}
         onCustomize={() => handleCustomize(item)}
+        onShare={() => handleShare(item)}
         handleReset={handleReset}
         isActive={index === activeIndex}
         itemHeight={itemHeight}
@@ -429,7 +450,7 @@ export default function FeedScreen() {
       <View style={styles.header}>
         <View style={styles.headerBadge}>
           <MaterialIcons name="wb-sunny" size={16} color={Colors.primary} />
-          <Text style={styles.headerText}>SHINE ON</Text>
+          <Text style={styles.headerText}>{t("feed.header.badge")}</Text>
         </View>
       </View>
     </View>
@@ -486,7 +507,8 @@ const styles = StyleSheet.create({
   sideButtons: {
     position: "absolute",
     right: Spacing.md,
-    bottom: Spacing.xl,
+    // Position above the floating capsule nav (~80px from bottom)
+    bottom: 100,
     gap: Spacing.lg,
   },
   buttonGroup: {
