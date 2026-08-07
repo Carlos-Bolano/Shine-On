@@ -7,9 +7,11 @@ import { GradientBackground } from "../../components/GradientBackground";
 import { PremiumButton } from "../../components/PremiumButton";
 import { Typography } from "../../components/Typography";
 import { Colors, Spacing } from "../../core/theme";
+import { useTranslation } from "../../core/i18n";
 
 export default function WelcomeScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
 
   return (
     <GradientBackground>
@@ -21,14 +23,14 @@ export default function WelcomeScreen() {
             </View>
 
             <Typography variant="lora" size="4xl" weight="bold" style={styles.title}>
-              A ray of light{"\n"}
+              {t("onboarding.welcome.title")}{"\n"}
               <Typography variant="lora" size="4xl" italic={true} style={styles.titleItalic}>
-                for your day ✨
+                {t("onboarding.welcome.titleItalic")}
               </Typography>
             </Typography>
 
             <Typography size="lg" color={Colors.slate[600]} style={styles.subtitle}>
-              Welcome to Shine On, where every quote is a step towards a brighter you.
+              {t("onboarding.welcome.subtitle")}
             </Typography>
           </View>
 
@@ -40,7 +42,7 @@ export default function WelcomeScreen() {
               <View style={styles.indicator} />
             </View>
 
-            <PremiumButton title="Continue" onPress={() => router.push("/profile")} />
+            <PremiumButton title={t("onboarding.welcome.cta")} onPress={() => router.push("/profile")} />
           </View>
         </View>
       </SafeAreaView>

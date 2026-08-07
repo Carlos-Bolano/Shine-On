@@ -10,11 +10,13 @@ import { MockPhrasesRepository } from "../../core/database/mockPhrasesRepository
 import { Category } from "../../core/database/types";
 import { Storage } from "../../core/storage/storage";
 import { BorderRadius, Colors, Spacing } from "../../core/theme";
+import { useTranslation } from "../../core/i18n";
 
 const repository = new MockPhrasesRepository();
 
 export default function CategoriesScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [categories, setCategories] = useState<Category[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const scaleAnims = React.useRef<Record<string, Animated.Value>>({});
@@ -62,17 +64,17 @@ export default function CategoriesScreen() {
             <MaterialIcons name="arrow-back" size={24} color={Colors.slate[900]} />
           </TouchableOpacity>
           <Typography size="sm" weight="bold" color={Colors.slate[600]} style={styles.stepText}>
-            Step 3 of 4
+            {t("onboarding.categories.step")}
           </Typography>
           <View style={{ width: 48 }} />
         </View>
 
         <View style={styles.titleSection}>
           <Typography size="3xl" weight="bold" style={styles.title}>
-            What lights you up?
+            {t("onboarding.categories.title")}
           </Typography>
           <Typography size="base" color={Colors.slate[500]} style={styles.subtitle}>
-            Select the categories where you&apos;d like to see daily inspiration.
+            {t("onboarding.categories.subtitle")}
           </Typography>
         </View>
 
@@ -113,7 +115,7 @@ export default function CategoriesScreen() {
             <View style={[styles.indicator, styles.activeIndicator]} />
             <View style={styles.indicator} />
           </View>
-          <PremiumButton title="Continue Journey" onPress={handleContinue} disabled={selected.length === 0} />
+          <PremiumButton title={t("onboarding.categories.next")} onPress={handleContinue} disabled={selected.length === 0} />
         </View>
       </View>
     </SafeAreaView>

@@ -9,6 +9,7 @@ import { PremiumButton } from "../../components/PremiumButton";
 import { Typography } from "../../components/Typography";
 import { Storage } from "../../core/storage/storage";
 import { BorderRadius, Colors, Gradients, Spacing } from "../../core/theme";
+import { useTranslation } from "../../core/i18n";
 
 type TimeTarget = "start" | "end";
 
@@ -18,6 +19,7 @@ const PERIODS = ["AM", "PM"] as const;
 
 export default function RhythmScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [frequency, setFrequency] = useState(3);
   const [startTime, setStartTime] = useState("08:00 AM");
   const [endTime, setEndTime] = useState("09:00 PM");
@@ -121,21 +123,21 @@ export default function RhythmScreen() {
                 <MaterialIcons name="notifications-active" size={40} color={Colors.primary} />
               </View>
               <Typography size="3xl" weight="extrabold" style={styles.title}>
-                How often should we inspire you?
+                {t("onboarding.rhythm.title")}
               </Typography>
               <Typography size="base" color={Colors.slate[600]} style={styles.subtitle}>
-                Choose your daily frequency and active hours for personalized motivation.
+                {t("onboarding.rhythm.subtitle")}
               </Typography>
             </View>
 
             <View style={styles.card}>
               <View style={styles.cardHeader}>
                 <Typography size="base" weight="medium">
-                  Frequency
+                  {t("onboarding.rhythm.frequency")}
                 </Typography>
                 <View style={styles.frequencyBadge}>
                   <Typography size="sm" weight="bold" color={Colors.primary}>
-                    {frequency} times per day
+                    {frequency} {t("onboarding.rhythm.frequency.times")}
                   </Typography>
                 </View>
               </View>
@@ -162,17 +164,17 @@ export default function RhythmScreen() {
               </View>
               <View style={styles.sliderLabels}>
                 <Typography size="xs" weight="medium" color={Colors.slate[500]}>
-                  1 time
+                  {t("onboarding.rhythm.frequency.1")}
                 </Typography>
                 <Typography size="xs" weight="medium" color={Colors.slate[500]}>
-                  5 times
+                  {t("onboarding.rhythm.frequency.5")}
                 </Typography>
               </View>
             </View>
 
             <View style={styles.sectionHeader}>
               <Typography size="lg" weight="bold">
-                Active hours
+                {t("onboarding.rhythm.activeHours")}
               </Typography>
             </View>
 
@@ -180,7 +182,7 @@ export default function RhythmScreen() {
               <View style={styles.timeRow}>
                 <TouchableOpacity style={styles.timeBox} onPress={() => openTimePicker("start")}>
                   <Typography size="xs" weight="bold" color={Colors.slate[500]} style={styles.timeLabel}>
-                    From
+                    {t("onboarding.rhythm.from")}
                   </Typography>
                   <View style={styles.timeValue}>
                     <Typography size="xl" weight="bold">
@@ -193,7 +195,7 @@ export default function RhythmScreen() {
                 </View>
                 <TouchableOpacity style={styles.timeBox} onPress={() => openTimePicker("end")}>
                   <Typography size="xs" weight="bold" color={Colors.slate[500]} style={styles.timeLabel}>
-                    Until
+                    {t("onboarding.rhythm.until")}
                   </Typography>
                   <View style={styles.timeValue}>
                     <Typography size="xl" weight="bold">
@@ -204,13 +206,13 @@ export default function RhythmScreen() {
               </View>
 
               <Typography size="sm" color={Colors.slate[500]} style={styles.hint}>
-                Shine will only send quotes during this time
+                {t("onboarding.rhythm.hint")}
               </Typography>
             </View>
           </ScrollView>
 
           <View style={styles.bottomBar}>
-            <PremiumButton title="Start shining" onPress={handleContinue} />
+            <PremiumButton title={t("onboarding.rhythm.finish")} onPress={handleContinue} />
           </View>
         </View>
       </SafeAreaView>
@@ -219,13 +221,13 @@ export default function RhythmScreen() {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <Typography size="xl" weight="bold" style={styles.modalTitle}>
-              Select {timeTarget === "start" ? "Start " : "End "} Time
+              {timeTarget === "start" ? t("onboarding.rhythm.modal.startTitle") : t("onboarding.rhythm.modal.endTitle")}
             </Typography>
 
             <View style={styles.pickerRow}>
               <View style={styles.pickerColumn}>
                 <Typography size="xs" weight="bold" color={Colors.slate[500]} style={styles.pickerLabel}>
-                  HOUR
+                  {t("onboarding.rhythm.modal.hour")}
                 </Typography>
                 <ScrollView style={styles.pickerScroll} showsVerticalScrollIndicator={false}>
                   {HOURS.map((h) => (
@@ -247,7 +249,7 @@ export default function RhythmScreen() {
 
               <View style={styles.pickerColumn}>
                 <Typography size="xs" weight="bold" color={Colors.slate[500]} style={styles.pickerLabel}>
-                  MIN
+                  {t("onboarding.rhythm.modal.min")}
                 </Typography>
                 <ScrollView style={styles.pickerScroll} showsVerticalScrollIndicator={false}>
                   {MINUTES.map((m) => (
@@ -273,7 +275,7 @@ export default function RhythmScreen() {
 
               <View style={styles.pickerColumn}>
                 <Typography size="xs" weight="bold" color={Colors.slate[500]} style={styles.pickerLabel}>
-                  PERIOD
+                  {t("onboarding.rhythm.modal.period")}
                 </Typography>
                 {PERIODS.map((p) => (
                   <TouchableOpacity
@@ -295,12 +297,12 @@ export default function RhythmScreen() {
             <View style={styles.modalActions}>
               <TouchableOpacity style={styles.modalCancel} onPress={() => setTimeModalVisible(false)}>
                 <Typography size="base" weight="medium" color={Colors.slate[600]}>
-                  Cancel
+                  {t("onboarding.rhythm.modal.cancel")}
                 </Typography>
               </TouchableOpacity>
               <TouchableOpacity style={styles.modalConfirm} onPress={confirmTime}>
                 <Typography size="base" weight="bold" color="#fff">
-                  Confirm
+                  {t("onboarding.rhythm.modal.confirm")}
                 </Typography>
               </TouchableOpacity>
             </View>

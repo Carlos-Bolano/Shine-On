@@ -13,6 +13,7 @@ import { PremiumButton } from "../../components/PremiumButton";
 import { Typography } from "../../components/Typography";
 import { Storage } from "../../core/storage/storage";
 import { Colors, Gradients, Spacing } from "../../core/theme";
+import { useTranslation } from "../../core/i18n";
 
 const profileSchema = z.object({
   name: z.string().min(1, "Please enter your name").max(50, "Maximum 50 characters"),
@@ -23,6 +24,7 @@ type ProfileFormData = z.infer<typeof profileSchema>;
 
 export default function ProfileScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
 
   const {
     control,
@@ -61,11 +63,11 @@ export default function ProfileScreen() {
             </View>
 
             <Typography size="3xl" weight="extrabold" style={styles.title}>
-              Nice to meet you! What’s your name?
+              {t("onboarding.profile.title")}
             </Typography>
 
             <Typography size="base" color={Colors.slate[600]} style={styles.subtitle}>
-              We&apos;ll use your name to personalize your quotes and keep you inspired every day.
+              {t("onboarding.profile.subtitle")}
             </Typography>
 
             <View style={styles.form}>
@@ -75,8 +77,8 @@ export default function ProfileScreen() {
                 render={({ field: { onChange, onBlur, value } }) => (
                   <Input
                     autoFocus={true}
-                    label="Name"
-                    placeholder="Enter your name"
+                    label={t("onboarding.profile.name")}
+                    placeholder={t("onboarding.profile.name.placeholder")}
                     value={value}
                     onChangeText={onChange}
                     onBlur={onBlur}
@@ -90,8 +92,8 @@ export default function ProfileScreen() {
                 name="email"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <Input
-                    label="Email (optional)"
-                    placeholder="Enter your email"
+                    label={t("onboarding.profile.email")}
+                    placeholder={t("onboarding.profile.email.placeholder")}
                     value={value}
                     onChangeText={onChange}
                     onBlur={onBlur}
@@ -102,7 +104,7 @@ export default function ProfileScreen() {
                 )}
               />
               <Typography size="sm" color={Colors.slate[600]} style={styles.emailText}>
-                Its optional. It will be use to send you updates and tips.
+                {t("onboarding.profile.email.note")}
               </Typography>
             </View>
           </View>
@@ -115,7 +117,7 @@ export default function ProfileScreen() {
               <View style={styles.indicator} />
             </View>
 
-            <PremiumButton title="Continue" onPress={handleSubmit(onSubmit)} />
+            <PremiumButton title={t("onboarding.profile.next")} onPress={handleSubmit(onSubmit)} />
           </View>
         </View>
       </SafeAreaView>
