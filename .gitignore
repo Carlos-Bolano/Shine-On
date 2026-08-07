@@ -49,3 +49,11 @@ app-example
 # skills or agents folders
 .skills/
 .agents/
+.atl/
+.claude/
+.codegraph/
+
+# SDD artifacts (persisted in engram)
+commit-plan.md
+design.md
+shine-on-prd.md
