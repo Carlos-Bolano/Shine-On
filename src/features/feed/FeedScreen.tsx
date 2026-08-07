@@ -215,7 +215,7 @@ const FeedItem: React.FC<FeedItemProps> = ({
           color={textColorHex}
           style={[styles.phraseText, { textAlign: style.textAlign as any, lineHeight: textLineHeight }]}
         >
-          {phrase.text}
+          {phrase.text.en}
         </Typography>
 
         {phrase.author && phrase.author !== "Unknown" && (
@@ -365,7 +365,7 @@ export default function FeedScreen() {
       pathname: "/customizer",
       params: {
         phraseId: phrase.id,
-        text: phrase.text,
+        text: phrase.text.en,
         author: phrase.author,
         style: JSON.stringify(phrase.style),
       },

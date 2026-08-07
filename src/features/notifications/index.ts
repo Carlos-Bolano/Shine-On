@@ -38,7 +38,7 @@ export async function scheduleNotifications(
       await Notifications.scheduleNotificationAsync({
         content: {
           title: "Your daily inspiration ✨",
-          body: phrase.text,
+          body: phrase.text.en,
           data: { phraseId: phrase.id },
         },
         trigger: {

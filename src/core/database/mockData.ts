@@ -1,5 +1,5 @@
 import { Colors } from "../theme";
-import { Category, Phrase } from "./types";
+import { Category, Quote } from "./types";
 
 export const MOCK_CATEGORIES: Category[] = [
   {
@@ -58,11 +58,14 @@ export const MOCK_CATEGORIES: Category[] = [
   },
 ];
 
-export const MOCK_PHRASES: Phrase[] = [
+export const MOCK_PHRASES: Quote[] = [
   // Self-Love
   {
     id: "1",
-    text: "You yourself, as much as anybody in the entire universe, deserve your love and affection.",
+    text: {
+      en: "You yourself, as much as anybody in the entire universe, deserve your love and affection.",
+      es: "Tú mismo, tanto como cualquier persona en todo el universo, mereces tu amor y afecto.",
+    },
     author: "Buddha",
     categoryId: "self-love",
     style: {
@@ -83,7 +86,10 @@ export const MOCK_PHRASES: Phrase[] = [
   },
   {
     id: "2",
-    text: "To fall in love with yourself is the first secret to happiness.",
+    text: {
+      en: "To fall in love with yourself is the first secret to happiness.",
+      es: "Enamorarte de ti mismo es el primer secreto de la felicidad.",
+    },
     author: "Robert Morley",
     categoryId: "self-love",
     style: {
@@ -104,7 +110,10 @@ export const MOCK_PHRASES: Phrase[] = [
   },
   {
     id: "3",
-    text: "Owning our story and loving ourselves through that process is the bravest thing we’ll ever do.",
+    text: {
+      en: "Owning our story and loving ourselves through that process is the bravest thing we'll ever do.",
+      es: "Apropiarnos de nuestra historia y amarnos a nosotros mismos a través de ese proceso es lo más valiente que haremos.",
+    },
     author: "Brené Brown",
     categoryId: "self-love",
     style: {
@@ -127,7 +136,10 @@ export const MOCK_PHRASES: Phrase[] = [
   // Growth
   {
     id: "4",
-    text: "Success is the sum of small efforts, repeated day in and day out.",
+    text: {
+      en: "Success is the sum of small efforts, repeated day in and day out.",
+      es: "El éxito es la suma de pequeños esfuerzos, repetidos día tras día.",
+    },
     author: "Robert Collier",
     categoryId: "growth",
     style: {
@@ -148,7 +160,10 @@ export const MOCK_PHRASES: Phrase[] = [
   },
   {
     id: "5",
-    text: "Do what you can, with what you have, where you are.",
+    text: {
+      en: "Do what you can, with what you have, where you are.",
+      es: "Haz lo que puedas, con lo que tengas, donde estés.",
+    },
     author: "Theodore Roosevelt",
     categoryId: "growth",
     style: {
@@ -169,7 +184,10 @@ export const MOCK_PHRASES: Phrase[] = [
   },
   {
     id: "6",
-    text: "What we think, we become.",
+    text: {
+      en: "What we think, we become.",
+      es: "Lo que pensamos, eso nos convertimos.",
+    },
     author: "Buddha",
     categoryId: "growth",
     style: {
@@ -192,7 +210,10 @@ export const MOCK_PHRASES: Phrase[] = [
   // Calm
   {
     id: "7",
-    text: "Nothing can bring you peace but yourself.",
+    text: {
+      en: "Nothing can bring you peace but yourself.",
+      es: "Nada puede traerte la paz excepto tú mismo.",
+    },
     author: "Ralph Waldo Emerson",
     categoryId: "calm",
     style: {
@@ -213,7 +234,10 @@ export const MOCK_PHRASES: Phrase[] = [
   },
   {
     id: "8",
-    text: "Smile, breathe, and go slowly.",
+    text: {
+      en: "Smile, breathe, and go slowly.",
+      es: "Sonríe, respira y ve despacio.",
+    },
     author: "Thích Nhất Hạnh",
     categoryId: "calm",
     style: {
@@ -234,7 +258,10 @@ export const MOCK_PHRASES: Phrase[] = [
   },
   {
     id: "9",
-    text: "The quieter you become, the more you can hear.",
+    text: {
+      en: "The quieter you become, the more you can hear.",
+      es: "Más callado te vuelves, más puedes escuchar.",
+    },
     author: "Ram Dass",
     categoryId: "calm",
     style: {
@@ -257,7 +284,10 @@ export const MOCK_PHRASES: Phrase[] = [
   // Focus
   {
     id: "10",
-    text: "Where focus goes, energy flows.",
+    text: {
+      en: "Where focus goes, energy flows.",
+      es: "Donde va el enfoque, fluye la energía.",
+    },
     author: "Tony Robbins",
     categoryId: "focus",
     style: {
@@ -278,7 +308,10 @@ export const MOCK_PHRASES: Phrase[] = [
   },
   {
     id: "11",
-    text: "The successful warrior is the average man, with laser-like focus.",
+    text: {
+      en: "The successful warrior is the average man, with laser-like focus.",
+      es: "El guerrero exitoso es el hombre promedio, con un enfoque láser.",
+    },
     author: "Bruce Lee",
     categoryId: "focus",
     style: {
@@ -299,7 +332,10 @@ export const MOCK_PHRASES: Phrase[] = [
   },
   {
     id: "12",
-    text: "The successful warrior is the average man, with laser-like focus.",
+    text: {
+      en: "The successful warrior is the average man, with laser-like focus.",
+      es: "El guerrero exitoso es el hombre promedio, con un enfoque láser.",
+    },
     author: "Bruce Lee",
     categoryId: "focus",
     style: {
@@ -322,7 +358,10 @@ export const MOCK_PHRASES: Phrase[] = [
   // Confidence
   {
     id: "13",
-    text: "Whether you think you can or you think you can’t, you’re right.",
+    text: {
+      en: "Whether you think you can or you think you can't, you're right.",
+      es: "Ya sea que pienses que puedes o que no puedes, tienes razón.",
+    },
     author: "Henry Ford",
     categoryId: "confidence",
     style: {
@@ -343,7 +382,10 @@ export const MOCK_PHRASES: Phrase[] = [
   },
   {
     id: "14",
-    text: "Optimism is the faith that leads to achievement.",
+    text: {
+      en: "Optimism is the faith that leads to achievement.",
+      es: "El optimismo es la fe que conduce al logro.",
+    },
     author: "Helen Keller",
     categoryId: "confidence",
     style: {
@@ -364,7 +406,10 @@ export const MOCK_PHRASES: Phrase[] = [
   },
   {
     id: "15",
-    text: "Act as if what you do makes a difference. It does.",
+    text: {
+      en: "Act as if what you do makes a difference. It does.",
+      es: "Actúa como si lo que haces hiciera una diferencia. Lo hace.",
+    },
     author: "William James",
     categoryId: "confidence",
     style: {
@@ -387,7 +432,10 @@ export const MOCK_PHRASES: Phrase[] = [
   // Gratitude
   {
     id: "16",
-    text: "Gratitude is not only the greatest of virtues, but the parent of all others.",
+    text: {
+      en: "Gratitude is not only the greatest of virtues, but the parent of all others.",
+      es: "La gratitud no es solo la mayor de las virtudes, sino la madre de todas las demás.",
+    },
     author: "Cicero",
     categoryId: "gratitude",
     style: {
@@ -408,7 +456,10 @@ export const MOCK_PHRASES: Phrase[] = [
   },
   {
     id: "17",
-    text: "Wear gratitude like a cloak and it will feed every corner of your life.",
+    text: {
+      en: "Wear gratitude like a cloak and it will feed every corner of your life.",
+      es: "Viste la gratitud como un manto y alimentará cada rincón de tu vida.",
+    },
     author: "Rumi",
     categoryId: "gratitude",
     style: {
@@ -429,7 +480,10 @@ export const MOCK_PHRASES: Phrase[] = [
   },
   {
     id: "18",
-    text: "Silent gratitude isn’t much use to anyone.",
+    text: {
+      en: "Silent gratitude isn't much use to anyone.",
+      es: "La gratitud silenciosa no le sirve de mucho a nadie.",
+    },
     author: "Gertrude Stein",
     categoryId: "gratitude",
     style: {

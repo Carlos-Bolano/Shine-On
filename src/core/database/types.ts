@@ -26,16 +26,30 @@ export interface QuoteStyle {
   authorStyle: AuthorStyle;
 }
 
-export interface Phrase {
+export interface QuoteText {
+  en: string;
+  es: string;
+}
+
+export interface Quote {
   id: string;
-  text: string;
+  text: QuoteText;
   author: string;
   categoryId: string;
   style: QuoteStyle;
+  isCustom?: boolean;
   createdAt: string;
   isActive: boolean;
   likes: number;
 }
+
+export interface DailyActivity {
+  date: string;
+  count: number;
+}
+
+/** @deprecated Use Quote instead. Kept for backward compatibility during migration. */
+export type Phrase = Quote;
 
 export interface OnboardingSettings {
   hasCompletedOnboarding: boolean;
