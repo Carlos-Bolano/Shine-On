@@ -2,6 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import React, { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { Typography } from "../../../components/Typography";
+import { DailyActivity } from "../../../core/database/types";
+import { useTranslation } from "../../../core/i18n";
 import { BorderRadius, Colors, Spacing } from "../../../core/theme";
 
 const CELL_SIZE = 28;
@@ -9,15 +11,29 @@ const CELL_GAP = 5;
 const WEEKS = 4;
 const DAYS = 7;
 
-function generateMockActivity(): boolean[][] {
+function activityToGrid(activity: DailyActivity[]): boolean[][] {
+  const today = new Date();
   const grid: boolean[][] = [];
+  
+  // Build a map of date → count for quick lookup
+  const activityMap = new Map<string, number>();
+  for (const entry of activity) {
+    activityMap.set(entry.date, entry.count);
+  }
+  
+  // Generate grid for last 4 weeks (28 days)
   for (let w = 0; w < WEEKS; w++) {
     const week: boolean[] = [];
-    for (let d = 0; d < DAYS; d++) {
-      week.push(Math.random() > 0.4);
+    for (let d = DAYS - 1; d >= 0; d--) {
+      const date = new Date(today);
+      date.setDate(date.getDate() - (w * DAYS + d));
+      const dateStr = date.toISOString().split("T")[0];
+      const count = activityMap.get(dateStr) ?? 0;
+      week.unshift(count > 0);
     }
-    grid.push(week);
+    grid.unshift(week);
   }
+  
   return grid;
 }
 
@@ -40,15 +56,19 @@ function countStreak(grid: boolean[][]): number {
 }
 
 interface StreakMapCardProps {
-  activity?: boolean[][];
+  activity?: DailyActivity[];
 }
 
 export default function StreakMapCard({ activity }: StreakMapCardProps) {
-  const grid = useMemo(() => activity ?? generateMockActivity(), [activity]);
+  const { t } = useTranslation();
+  const grid = useMemo(() => activityToGrid(activity ?? []), [activity]);
   const activeDays = useMemo(() => countActiveDays(grid), [grid]);
   const streak = useMemo(() => countStreak(grid), [grid]);
 
-  const dayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const dayLabels = [
+    t("common.day.sun"), t("common.day.mon"), t("common.day.tue"),
+    t("common.day.wed"), t("common.day.thu"), t("common.day.fri"), t("common.day.sat"),
+  ];
 
   return (
     <View style={styles.card}>
@@ -56,10 +76,10 @@ export default function StreakMapCard({ activity }: StreakMapCardProps) {
       <View style={styles.header}>
         <View>
           <Typography size="lg" weight="bold">
-            Your Journey
+            {t("home.streak.journey")}
           </Typography>
           <Typography size="xs" weight="medium" color={Colors.slate[500]}>
-            {activeDays} days shining this month ✨
+            {t("home.streak.monthDays", { count: activeDays })}
           </Typography>
         </View>
       </View>
@@ -93,10 +113,10 @@ export default function StreakMapCard({ activity }: StreakMapCardProps) {
         </View>
         <View style={styles.streakTextContainer}>
           <Typography size="sm" weight="bold" color={Colors.slate[800]}>
-            You&apos;re on a {streak}-day streak!
+            {t("home.streak.banner", { count: streak })}
           </Typography>
           <Typography size="xs" weight="medium" color={Colors.slate[500]}>
-            Consistency is the key to clarity.
+            {t("home.streak.consistency")}
           </Typography>
         </View>
       </View>
