@@ -7,13 +7,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Typography } from "../../components/Typography";
 import { Storage } from "../../core/storage/storage";
 import { BorderRadius, Colors, Spacing } from "../../core/theme";
+import { useTranslation } from "../../core/i18n";
 import ActiveHoursModal from "./components/ActiveHoursModal";
 import EditProfileModal from "./components/EditProfileModal";
 
 export default function SettingsScreen() {
   const router = useRouter();
+  const { t, language, setLanguage } = useTranslation();
 
-  const [language, setLanguage] = useState<"es" | "en">("en");
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [userName, setUserName] = useState("");
   const [userEmail, setUserEmail] = useState("");
@@ -36,7 +37,7 @@ export default function SettingsScreen() {
       }
     };
     load();
-  }, []);
+  }, [setLanguage]);
 
   const toggleNotifications = useCallback(async () => {
     const next = !notificationsEnabled;
@@ -44,6 +45,12 @@ export default function SettingsScreen() {
     await Storage.saveOnboardingSettings({ notificationsEnabled: next });
     await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   }, [notificationsEnabled]);
+
+  const toggleLanguage = useCallback(async () => {
+    const next = language === "en" ? "es" : "en";
+    await setLanguage(next);
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  }, [language, setLanguage]);
 
   const handleSaveActiveHours = useCallback(async (from: string, until: string) => {
     setStartTime(from);
@@ -69,7 +76,7 @@ export default function SettingsScreen() {
 
         <View style={styles.header}>
           <Typography size="xl" weight="bold">
-            Settings
+            {t("settings.title")}
           </Typography>
           <TouchableOpacity style={styles.closeButton} onPress={() => router.back()}>
             <MaterialIcons name="close" size={22} color={Colors.slate[500]} />
@@ -80,7 +87,7 @@ export default function SettingsScreen() {
           {/* GENERAL */}
           <View style={styles.section}>
             <Typography size="sm" weight="bold" color={Colors.slate[500]} style={styles.sectionLabel}>
-              GENERAL
+              {t("settings.section.general")}
             </Typography>
 
             {/* Language */}
@@ -88,18 +95,19 @@ export default function SettingsScreen() {
               <View style={styles.rowLeft}>
                 <MaterialIcons name="language" size={22} color={Colors.primary} />
                 <Typography size="base" weight="medium">
-                  Language
+                  {t("settings.language")}
                 </Typography>
               </View>
               <View style={styles.rowRight}>
-                <View style={styles.badge}>
-                  <Typography size="xs" weight="bold" color={Colors.primary}>
-                    Coming Soon
-                  </Typography>
-                </View>
-                <Typography size="base" weight="medium" color={Colors.slate[400]}>
-                  {language === "en" ? "English" : "Español"}
+                <Typography size="base" weight="medium" color={Colors.slate[500]}>
+                  {language === "en" ? t("settings.language.english") : t("settings.language.spanish")}
                 </Typography>
+                <Switch
+                  value={language === "es"}
+                  onValueChange={toggleLanguage}
+                  trackColor={{ false: Colors.slate[200], true: "rgba(238, 95, 43, 0.4)" }}
+                  thumbColor={language === "es" ? Colors.primary : Colors.slate[400]}
+                />
               </View>
             </View>
 
@@ -108,7 +116,7 @@ export default function SettingsScreen() {
               <View style={styles.rowLeft}>
                 <MaterialIcons name="notifications-none" size={22} color={Colors.primary} />
                 <Typography size="base" weight="medium">
-                  Notifications
+                  {t("settings.notifications")}
                 </Typography>
               </View>
               <Switch
@@ -124,7 +132,7 @@ export default function SettingsScreen() {
               <View style={styles.rowLeft}>
                 <MaterialIcons name="schedule" size={22} color={Colors.primary} />
                 <Typography size="base" weight="medium">
-                  Active Hours
+                  {t("settings.activeHours")}
                 </Typography>
               </View>
               <View style={styles.rowRight}>
@@ -139,19 +147,19 @@ export default function SettingsScreen() {
           {/* PROFILE */}
           <View style={styles.section}>
             <Typography size="sm" weight="bold" color={Colors.slate[500]} style={styles.sectionLabel}>
-              PROFILE
+              {t("settings.section.profile")}
             </Typography>
 
             <TouchableOpacity style={styles.row} onPress={() => setEditProfileVisible(true)}>
               <View style={styles.rowLeft}>
                 <MaterialIcons name="person-outline" size={22} color={Colors.primary} />
                 <Typography size="base" weight="medium">
-                  Edit Profile
+                  {t("settings.editProfile")}
                 </Typography>
               </View>
               <View style={styles.rowRight}>
                 <Typography size="base" weight="medium" color={Colors.slate[500]} numberOfLines={1}>
-                  {userName || "Set your name"}
+                  {userName || t("settings.profile.setYourName")}
                 </Typography>
                 <MaterialIcons name="chevron-right" size={20} color={Colors.slate[400]} />
               </View>
@@ -161,7 +169,7 @@ export default function SettingsScreen() {
           {/* CREDITS */}
           <View style={styles.section}>
             <Typography size="sm" weight="bold" color={Colors.slate[500]} style={styles.sectionLabel}>
-              CREDITS
+              {t("settings.section.credits")}
             </Typography>
 
             <View style={styles.creditsCard}>
@@ -170,7 +178,7 @@ export default function SettingsScreen() {
                   <MaterialIcons name="person" size={20} color={Colors.primary} />
                 </View>
                 <View>
-                  <Typography size="xs" color={Colors.slate[500]}>Created by</Typography>
+                  <Typography size="xs" color={Colors.slate[500]}>{t("settings.credits.createdBy")}</Typography>
                   <Typography size="base" weight="bold">Calisto</Typography>
                 </View>
               </View>
@@ -182,7 +190,7 @@ export default function SettingsScreen() {
                   onPress={() => Linking.openURL("https://github.com/Carlos-Bolano")}
                 >
                   <MaterialIcons name="code" size={16} color={Colors.primary} />
-                  <Typography size="sm" weight="bold" color={Colors.primary}>GitHub</Typography>
+                  <Typography size="sm" weight="bold" color={Colors.primary}>{t("settings.credits.github")}</Typography>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -191,13 +199,13 @@ export default function SettingsScreen() {
                   onPress={() => Linking.openURL("https://carlos-bolano.vercel.app/")}
                 >
                   <MaterialIcons name="language" size={16} color={Colors.primary} />
-                  <Typography size="sm" weight="bold" color={Colors.primary}>Portfolio</Typography>
+                  <Typography size="sm" weight="bold" color={Colors.primary}>{t("settings.credits.portfolio")}</Typography>
                 </TouchableOpacity>
               </View>
             </View>
 
             <Typography size="xs" color={Colors.slate[400]} style={styles.versionText}>
-              Shine On v1.0.0
+              {t("settings.version")}
             </Typography>
           </View>
         </ScrollView>
